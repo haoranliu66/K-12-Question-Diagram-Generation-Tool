@@ -1,0 +1,25 @@
+{
+  "name": "k12-question-diagrams",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "imports": {
+    "#catalog": "./src/catalog.mjs",
+    "#model": "./src/model.mjs",
+    "#drawing": "./src/drawing.mjs",
+    "#output": "./src/output.mjs"
+  },
+  "description": "中文题目配图编辑器和离线批量渲染工具",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/start.mjs",
+    "render": "node scripts/render.mjs",
+    "test": "node --test test/model.test.mjs",
+    "test:ui": "node scripts/build.mjs && node --test test/ui.test.mjs",
+    "check": "npm test && npm run test:ui"
+  },
+  "dependencies": { "katex": "0.16.27" },
+  "devDependencies": { "playwright-core": "1.57.0" }
+}

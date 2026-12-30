@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>题图工坊 · K-12 数理绘图</title>
+  <style id="math-css">{{MATH_CSS}}</style>
+  <style>{{STYLE}}</style>
+  <script type="importmap">{{MODULES}}</script>
+</head>
+<body>
+{{ICONS}}
+<header>
+  <div class="brand"><span class="mark"><svg><use href="#i-mark"/></svg></span>题图工坊</div>
+  <div class="doc">
+    <button id="rename" title="重命名图稿"><span id="doc-title"></span><svg><use href="#i-edit"/></svg></button>
+    <span id="status" role="status"></span>
+  </div>
+  <div class="actions">
+    <button id="undo" title="撤销 (Ctrl+Z)" aria-label="撤销"><svg><use href="#i-undo"/></svg></button>
+    <button id="redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做"><svg><use href="#i-redo"/></svg></button>
+    <span class="sep"></span>
+    <button id="open" title="导入 JSON 图稿"><svg><use href="#i-open"/></svg>导入</button>
+    <input type="file" accept=".json,application/json" id="file" hidden>
+    <button id="save" aria-label="保存图稿" title="保存可编辑 JSON 图稿"><svg><use href="#i-save"/></svg><span>保存图稿</span></button>
+    <button id="export" class="primary"><svg><use href="#i-export"/></svg>导出</button>
+  </div>
+</header>
+<main>
+  <aside id="left">
+    <div class="panel-title">图形库</div>
+    <nav id="library" aria-label="图形模板"></nav>
+    <div class="credit">
+      <div class="eyebrow">参数来源</div>
+      <a id="source" target="_blank" rel="noreferrer"></a>
+      <div id="source-note"></div>
+    </div>
+  </aside>
+  <section id="work" aria-label="预览区">
+    <div class="toolbar">
+      <div class="cluster"><button id="figure-view" aria-pressed="true"><svg><use href="#i-image"/></svg>配图</button><button id="sheet-view" aria-pressed="false"><svg><use href="#i-file"/></svg>题面</button></div>
+      <div class="cluster"><button id="base" aria-pressed="true">基础图</button><button id="explain" aria-pressed="false">讲解图</button></div>
+    </div>
+    <div class="workspace">
+      <div class="viewport" id="viewport"><div class="mat"><div id="page"><div id="art"></div></div></div></div>
+      <div id="warning" role="alert" hidden></div>
+      <div class="zoom">
+        <button id="minus" aria-label="缩小"><svg><use href="#i-minus"/></svg></button>
+        <button id="scale" title="原始尺寸">100%</button>
+        <button id="plus" aria-label="放大"><svg><use href="#i-plus"/></svg></button>
+        <span class="sep"></span><button id="fit" title="适应窗口" aria-label="适应窗口"><svg><use href="#i-fit"/></svg></button>
+      </div>
+    </div>
+    <div class="foot"><span id="size"></span><span id="note"></span></div>
+  </section>
+  <aside id="right">
+    <div id="tabs">
+      <button data-tab="params" aria-pressed="true">图形</button><button data-tab="body" aria-pressed="false">题干</button><button data-tab="json" aria-pressed="false"><svg><use href="#i-code"/></svg>JSON</button>
+    </div>
+    <div class="scroll">
+      <div id="parameters"></div>
+      <div id="text-edit" hidden>
+        <h2>题面内容</h2>
+        <label class="field">题干<textarea id="stem" rows="7" maxlength="3000" placeholder="粘贴题目原文，公式用 $ 包裹"></textarea></label>
+        <p class="tip">留空时仅排版当前已知条件。公式支持 KaTeX 语法。</p>
+        <button id="extract" class="border full">从题干提取参数</button>
+        <p class="tip" id="extraction-note"></p>
+        <label class="field">选项<textarea id="choices" rows="5" placeholder="每行一个选项，自动标记 A、B、C…"></textarea></label>
+        <p class="tip">选项可留空，最多 8 项。题面导出前请核对文字与图形的条件。</p>
+      </div>
+      <div id="json-edit" hidden>
+        <h2>图稿数据</h2>
+        <textarea spellcheck="false" id="json" aria-label="图稿 JSON"></textarea>
+        <div class="row"><button class="border" id="discard">还原</button><button class="primary" id="apply">应用 JSON</button></div>
+        <p class="tip">只读取已注册的类型和参数。应用后更新预览。</p>
+      </div>
+    </div>
+  </aside>
+</main>
+<dialog id="export-dialog">
+  <form method="dialog">
+    <div class="row"><h2>导出图片</h2><button aria-label="关闭" value="cancel"><svg><use href="#i-x"/></svg></button></div>
+    <div id="formats">
+      <label><input type="radio" name="kind" value="svg"><span><b>矢量配图</b>SVG</span></label>
+      <label><input type="radio" name="kind" value="png" checked><span><b>位图配图</b>PNG</span></label>
+      <label><input type="radio" name="kind" value="sheet"><span><b>完整题面</b>PNG</span></label>
+    </div>
+    <div id="raster-settings">
+      <label class="row">输出倍率<select id="density"><option value="1">1 ×</option><option value="2" selected>2 ×</option><option value="3">3 ×</option></select></label>
+      <label id="transparent-setting"><input id="transparent" type="checkbox">透明背景</label>
+    </div>
+    <div id="export-meta"></div>
+    <button type="button" id="download" class="primary full"><svg><use href="#i-export"/></svg>下载文件</button>
+    <p class="error" id="export-error" role="alert"></p>
+  </form>
+</dialog>
+<dialog id="name-dialog">
+  <form id="rename-form"><h2>图稿名称</h2><input id="name" aria-label="图稿名称" maxlength="70" required>
+  <div class="row"><button type="button" id="close-name">取消</button><button class="primary">确认</button></div></form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<!-- KaTeX license
+{{LICENSE}}
+-->
+<script>{{KATEX}}</script>
+<script type="module">{{EDITOR}}</script>
+</body></html>
